@@ -4,6 +4,8 @@ import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
+import vercel from "@astrojs/vercel";
+import { agentContent } from "./scripts/agent-content.mjs";
 
 import icon from "astro-icon";
 
@@ -41,6 +43,7 @@ const lastmodByPath = collectLastmod();
 
 export default defineConfig({
   site,
+  adapter: vercel({ includeFiles: ["./dist/agent-search-index.json"] }),
   image: {
     domains: ["www.bigocheatsheet.com"],
   },
@@ -79,6 +82,7 @@ export default defineConfig({
   ],
 
   integrations: [
+    agentContent(site),
     expressiveCode({
       themes: ["github-dark-high-contrast", "github-light-high-contrast"],
       useDarkModeMediaQuery: true,

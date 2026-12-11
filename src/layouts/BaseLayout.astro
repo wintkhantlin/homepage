@@ -6,6 +6,7 @@ import Cursor from "../components/Cursor.astro";
 import "./../styles/global.css";
 import { Font } from "astro:assets";
 import { absoluteUrl, dedupeKeywords, siteConfig } from "../lib/seo";
+import { agentMetadata, catalogPath } from "../lib/agent-site.mjs";
 
 interface Props {
   title?: string;
@@ -55,6 +56,10 @@ const structuredDataPayload = structuredData
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="api-catalog" href={catalogPath} type="application/linkset+json" />
+    {Astro.site && Object.entries(agentMetadata(Astro.site)).map(([name, content]) => (
+      <meta name={`agent:${name}`} content={content} />
+    ))}
     <Font cssVariable="--font-heading" preload />
     <Font cssVariable="--font-body" />
     <link rel="preconnect" href="https://github.com" crossorigin />

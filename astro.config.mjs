@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import mdx from "@astrojs/mdx";
+import partytown from "@astrojs/partytown";
 import sitemap from "@astrojs/sitemap";
 
 import icon from "astro-icon";
@@ -79,6 +80,7 @@ export default defineConfig({
   ],
 
   integrations: [
+    partytown({ config: { forward: ["dataLayer.push"] } }),
     expressiveCode({
       themes: ["github-dark-high-contrast", "github-light-high-contrast"],
       useDarkModeMediaQuery: true,

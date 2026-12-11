@@ -45,6 +45,7 @@ const pathname = canonicalPath ?? Astro.url.pathname;
 const canonicalUrl = Astro.site ? absoluteUrl(pathname, Astro.site) : undefined;
 const imageUrl = image ? absoluteUrl(image, Astro.site) : undefined;
 const twitterCard = "summary_large_image";
+const googleTagId = "G-X76F9L9VV8";
 const metaKeywords = dedupeKeywords([...siteConfig.defaultKeywords, ...keywords]);
 const structuredDataPayload = structuredData
   ? JSON.stringify(Array.isArray(structuredData) ? structuredData : [structuredData]).replace(/</gu, "\\u003c")
@@ -55,6 +56,17 @@ const structuredDataPayload = structuredData
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {import.meta.env.PROD && (
+      <>
+        <script is:inline type="text/partytown" src={`https://www.googletagmanager.com/gtag/js?id=${googleTagId}`}></script>
+        <script type="text/partytown" define:vars={{ googleTagId }}>
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag("js", new Date());
+          window.gtag("config", googleTagId);
+        </script>
+      </>
+    )}
     <Font cssVariable="--font-heading" preload />
     <Font cssVariable="--font-body" />
     <link rel="preconnect" href="https://github.com" crossorigin />

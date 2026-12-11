@@ -16,7 +16,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/mdx": "^8.2.0",
-    "@astrojs/partytown": "^2.1.9",
     "@astrojs/sitemap": "^3.7.4",
     "@astrojs/ts-plugin": "^1.11.1",
     "@iconify-json/lucide": "1.2.105",

@@ -1,28 +1,5 @@
 <script>
   import { spring, reducedMotion } from '../../lib/animation/spring';
-  // Homepage motion is driven by the same mass–spring solver, never CSS durations.
-  const reveals = new Map<Element, ReturnType<typeof spring>>();
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) if (entry.isIntersecting) {
-      const motion = reveals.get(entry.target);
-      motion?.set(1);
-      // If frames stall (an occluded window, a busy device), the content must still land fully visible.
-      if (motion) window.setTimeout(() => motion.jump(1), 1400);
-      observer.unobserve(entry.target);
-    }
-  }, { threshold: 0.08 });
-  for (const element of document.querySelectorAll<HTMLElement>('[data-spring-reveal], .writing-head, .writing-cell, .about-split, .footer-close')) {
-    const motion = spring(reducedMotion.matches ? 1 : 0, value => {
-      element.style.translate = `0 ${(1 - value) * 28}px`;
-      element.style.opacity = String(Math.max(0.45, Math.min(1, 0.45 + value * 0.55)));
-    }, { mass: 1.15, stiffness: 180, damping: 24 });
-    reveals.set(element, motion);
-    observer.observe(element);
-    element.addEventListener('focusin', () => motion.jump(1));
-  }
-  reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) for (const motion of reveals.values()) motion.jump(1);
-  });
 
   for (const card of document.querySelectorAll<HTMLElement>('[data-spring-card]')) {
     const image = card.querySelector<HTMLElement>('[data-spring-image]');
@@ -38,32 +15,6 @@
     card.addEventListener('pointerleave', () => { hovered = false; update(); });
     card.addEventListener('focusin', () => { focused = true; update(); });
     card.addEventListener('focusout', () => { focused = false; update(); });
-  }
-
-  for (const control of document.querySelectorAll<HTMLElement>('a:not(.index-row):not(.photo-open):not(.drift-frame), button')) {
-    const icon = control.querySelector<SVGElement>('svg');
-    const isTheme = control.id === 'theme-toggle';
-    const press = spring(1, value => { control.style.scale = String(value); }, { stiffness: 300, damping: 24 });
-    control.addEventListener('pointerdown', () => press.set(0.97));
-    const release = () => press.set(1);
-    control.addEventListener('pointerup', release);
-    control.addEventListener('pointerleave', release);
-    control.addEventListener('pointercancel', release);
-    control.addEventListener('blur', release);
-    if (!icon || control.matches('[href^="mailto:"]')) continue;
-    const motion = spring(0, value => {
-      if (isTheme) control.style.rotate = `${value * 180}deg`;
-      else icon.style.transform = `translateY(${-value * 2}px)`;
-    });
-    if (isTheme) {
-      let turns = 0;
-      control.addEventListener('click', () => motion.set(++turns));
-    } else {
-      control.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') motion.set(1); });
-      control.addEventListener('pointerleave', () => motion.set(0));
-      control.addEventListener('focus', () => motion.set(1));
-      control.addEventListener('blur', () => motion.set(0));
-    }
   }
 
   const header = document.querySelector<HTMLElement>('.site-header');
@@ -104,7 +55,6 @@
   });
 </script>
 <style is:global>
-  /* Static states remain available without JS. All animated homepage changes use spring.ts. */
   html[data-physics-home], html[data-physics-home] * { scroll-behavior: auto !important; }
   /* .cursor-pop is exempt: its burst is a one-shot keyframe whose animationend removes the span. */
   html[data-physics-home] *:not(.cursor-pop), html[data-physics-home] *::before, html[data-physics-home] *::after {
@@ -113,7 +63,6 @@
   }
   html[data-physics-home] .site-header { transform: none !important; }
   html[data-physics-home] .group svg { translate: none !important; }
-  html[data-physics-home] .hero-cta:active { translate: none; }
   html[data-physics-home] #theme-toggle:active { scale: 1; }
   html[data-physics-home] [data-returned] { outline: 1px solid var(--border-strong); outline-offset: 5px; }
 </style>

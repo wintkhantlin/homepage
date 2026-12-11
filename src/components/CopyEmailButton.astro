@@ -9,25 +9,21 @@ interface Props {
 const { email, class: className } = Astro.props;
 ---
 
-<!-- Copies the address for visitors without a mail app. It only says "Copied" once the clipboard accepted it; hidden without scripting, where it could do nothing. -->
 <!--email_off-->
 <button
   type="button"
-  class:list={["copy-email inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-(--text-muted) transition-[background-color,color] duration-200 hover:bg-(--surface-raised) hover:text-(--text-heading) active:bg-(--surface) disabled:cursor-not-allowed disabled:opacity-60", className]}
+  hidden
+  class:list={["copy-email min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-(--text-muted) transition-[background-color,color] duration-200 hover:bg-(--surface-raised) hover:text-(--text-heading) active:bg-(--surface)", className]}
   data-copy-email={email}
 >
   <Icon name="lucide:copy" class="size-4" aria-hidden="true" />
   <span data-copy-label>Copy email</span>
 </button>
 <!--/email_off-->
-<span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+<span class="sr-only mt-1 basis-full text-sm leading-relaxed text-(--text-muted)" role="status" data-copy-status></span>
 
 <style>
-  .copy-email {
-    display: none;
-  }
-
-  :global(.js) .copy-email {
+  .copy-email:not([hidden]) {
     display: inline-flex;
   }
 </style>
@@ -35,42 +31,47 @@ const { email, class: className } = Astro.props;
 <script>
   import { burst } from "../lib/animation/burst";
 
-  const resetTimers = new WeakMap<HTMLButtonElement, number>();
+  const clipboard = navigator.clipboard;
 
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy-email]")) {
-    const label = button.querySelector<HTMLElement>("[data-copy-label]");
-    const status = button.nextElementSibling?.matches("[data-copy-status]")
-      ? (button.nextElementSibling as HTMLElement)
-      : null;
+    if (typeof clipboard?.writeText !== "function") break;
 
-    if (!navigator.clipboard) {
-      button.disabled = true;
-      button.title = "Copying is not available in this browser";
-      continue;
-    }
+    const email = button.dataset.copyEmail;
+    const label = button.querySelector<HTMLElement>("[data-copy-label]");
+    const status = button.nextElementSibling;
+    if (!email || !label || !status?.matches("[data-copy-status]")) continue;
+
+    let pending = false;
+    let resetTimer: number | undefined;
+    button.hidden = false;
 
     button.addEventListener("click", async () => {
-      const email = button.dataset.copyEmail ?? "";
-      window.clearTimeout(resetTimers.get(button));
+      if (pending) return;
+      pending = true;
+      window.clearTimeout(resetTimer);
+      label.textContent = "Copy email";
+      status.textContent = "";
+      status.classList.add("sr-only");
 
       try {
-        await navigator.clipboard.writeText(email);
-        if (label) label.textContent = "Copied";
-        const box = button.getBoundingClientRect();
-        burst(box.left + box.width / 2, box.top + box.height / 2);
-        if (status) status.textContent = `${email} copied to the clipboard`;
+        await clipboard.writeText(email);
       } catch {
-        if (label) label.textContent = "Couldn’t copy";
-        if (status) status.textContent = "The address could not be copied";
+        status.classList.remove("sr-only");
+        status.textContent = "Couldn’t copy. Try again, or select and copy the address above.";
+        return;
+      } finally {
+        pending = false;
       }
 
-      resetTimers.set(
-        button,
-        window.setTimeout(() => {
-          if (label) label.textContent = "Copy email";
-          if (status) status.textContent = "";
-        }, 2000),
-      );
+      label.textContent = "Copied";
+      status.textContent = "Copied";
+      resetTimer = window.setTimeout(() => {
+        label.textContent = "Copy email";
+        status.textContent = "";
+      }, 2000);
+
+      const box = button.getBoundingClientRect();
+      burst(box.left + box.width / 2, box.top + box.height / 2);
     });
   }
 </script>

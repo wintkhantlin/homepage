@@ -13,54 +13,62 @@ const { posts } = Astro.props as Props;
 
 const notes = posts.slice(0, 3).map((post) => {
   const wordCount = post.body?.split(/\s+/u).filter(Boolean).length ?? 0;
-  const categoryName = (post.data.categories?.[0] ?? "general").replace(/-/gu, " ");
+  const isMyanmar = post.data.lang ? post.data.lang === "my" : /[က-႟]/u.test(post.data.title);
+  const englishPreview = post.data.englishSummary;
 
   return {
     post,
     minutes: Math.max(1, Math.ceil(wordCount / 180)),
-    isMyanmar: /[က-႟]/u.test(post.data.title),
-    excerpt: post.data.englishSummary ?? post.data.description ?? post.data.summary,
-    category: categoryName.charAt(0).toUpperCase() + categoryName.slice(1),
+    isMyanmar,
+    excerpt: englishPreview ?? post.data.description ?? post.data.summary,
+    excerptLang: isMyanmar && !englishPreview ? "my" : undefined,
   };
 });
 ---
 
-<!-- Grid: the latest notes three across, each a column under a rule, the date leading. -->
 <section id="writing" aria-labelledby="writing-heading" class="scroll-mt-[calc(var(--section-gap)*-1)] pt-(--section-gap)">
   <div class="writing-head">
-    <div>
-      <h2 id="writing-heading" data-physics-text class="text-section font-semibold leading-[1.02] tracking-[-0.04em] text-(--text-heading)">
-        Notes
-      </h2>
-      <p class="mt-4 max-w-md text-base leading-relaxed text-(--text-muted)">Software, systems, and learning in public, in English and Burmese.</p>
-    </div>
+    <h2 id="writing-heading" data-physics-text class="text-section font-semibold leading-[1.02] tracking-[-0.04em] text-(--text-heading)">
+      Notes
+    </h2>
     <a href="/writing" class="writing-all">All notes <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" /></a>
   </div>
 
   {
     notes.length > 0 ? (
       <div class="writing-grid">
-        {notes.map(({ post, minutes, isMyanmar, excerpt, category }) => (
-          <article class="writing-cell">
-            <a id={`note-${post.id}`} href={`/post/${post.id}`} class="writing-link" data-list-item>
-              <time datetime={post.data.publishedDate.toISOString()} class="text-sm tabular-nums text-(--text-faint)">
-                {post.data.publishedDate.toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "2-digit",
-                  year: "numeric",
-                })}
-              </time>
-              <h3 lang={isMyanmar ? "my" : undefined} class="writing-title mt-4 text-title font-semibold leading-snug tracking-[-0.02em]">
-                {post.data.title}
-              </h3>
-              {excerpt && (
-                <p lang={isMyanmar && !post.data.englishSummary ? "my" : undefined} class="writing-excerpt mt-3 text-base leading-relaxed text-(--text-muted)">
-                  {excerpt}
-                </p>
-              )}
-              <p class="writing-meta text-sm text-(--text-muted)">
-                <span class="block">{category}</span>
-                <span class="block text-(--text-faint)">{isMyanmar ? `In Burmese, ${minutes} min read` : `${minutes} min read`}</span>
+        {notes.map(({ post, minutes, isMyanmar, excerpt, excerptLang }) => (
+          <article>
+            <a
+              id={`note-${post.id}`}
+              href={`/post/${post.id}`}
+              aria-labelledby={`note-title-${post.id}`}
+              aria-describedby={`note-meta-${post.id}`}
+              class="writing-link"
+              data-list-item
+            >
+              <div class="writing-preview">
+                <div class="writing-card-head">
+                  <h3 id={`note-title-${post.id}`} lang={isMyanmar ? "my" : undefined} class="writing-title text-title font-semibold tracking-[-0.02em]">
+                    {post.data.title}
+                  </h3>
+                  <Icon name="lucide:arrow-up-right" class="writing-arrow size-4 text-(--text-muted)" aria-hidden="true" />
+                </div>
+                {excerpt && (
+                  <p lang={excerptLang} class="writing-excerpt text-base leading-relaxed text-(--text-muted)">
+                    {excerpt}
+                  </p>
+                )}
+              </div>
+              <p id={`note-meta-${post.id}`} class="writing-meta text-sm text-(--text-muted)">
+                <time datetime={post.data.publishedDate.toISOString()} class="tabular-nums">
+                  {post.data.publishedDate.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </time>
+                <span>Article in {isMyanmar ? "Burmese" : "English"}<span aria-hidden="true"> · </span><span class="sr-only">, </span><span class="whitespace-nowrap">{minutes} min read</span></span>
               </p>
             </a>
           </article>
@@ -68,7 +76,7 @@ const notes = posts.slice(0, 3).map((post) => {
       </div>
     ) : (
       <p class="border-t border-(--border) py-12 text-base leading-relaxed text-(--text-muted)">
-        No notes are published yet. Check back soon.
+        No notes are published yet.
       </p>
     )
   }
@@ -81,7 +89,7 @@ const notes = posts.slice(0, 3).map((post) => {
     align-items: end;
     justify-content: space-between;
     gap: 1rem 2rem;
-    padding-bottom: 2rem;
+    padding-bottom: 1.5rem;
   }
 
   /* The same link as the work section's, so both heads match. */
@@ -101,57 +109,90 @@ const notes = posts.slice(0, 3).map((post) => {
 
   .writing-grid {
     display: grid;
-    gap: 0 2rem;
-  }
-
-  .writing-cell {
-    border-top: 1px solid var(--border);
+    gap: 1rem;
   }
 
   .writing-link {
     display: flex;
     flex-direction: column;
     height: 100%;
-    margin-inline: -0.75rem;
+    border: 1px solid var(--border);
     border-radius: 0.5rem;
-    padding: 1.5rem 0.75rem 2rem;
+    padding: clamp(1.125rem, 2.1vw, 1.5rem);
+    background: var(--surface);
     color: var(--text-heading);
-    transition: background-color 200ms ease;
   }
 
-  .writing-excerpt {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
+  .writing-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
-  .writing-meta {
-    margin-top: auto;
-    padding-top: 1.5rem;
+  .writing-arrow {
+    flex: none;
+    margin-top: 0.4rem;
   }
 
   .writing-title {
-    text-decoration: underline;
-    text-decoration-color: transparent;
+    line-height: 1.3;
+    text-wrap: balance;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.2em;
-    transition: text-decoration-color 200ms ease;
+  }
+
+  .writing-excerpt {
+    margin-top: 0.75rem;
+    max-width: 42ch;
+    text-wrap: pretty;
+  }
+
+  .writing-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .writing-preview {
+    margin-bottom: 1.375rem;
+  }
+
+  .writing-grid article:first-child .writing-link {
+    border-color: var(--border-strong);
+    background: var(--surface-raised);
+  }
+
+  .writing-grid article:first-child .writing-title {
+    font-size: clamp(1.5rem, 2.35vw, 2rem);
+    line-height: 1.2;
+  }
+
+  .writing-grid article:first-child .writing-link:is(:hover, :focus-visible) {
+    background: color-mix(in oklch, var(--surface-raised) 60%, var(--surface));
   }
 
   .writing-link:hover,
   .writing-link:focus-visible {
-    background: var(--surface);
+    border-color: var(--border-strong);
+    background: var(--surface-raised);
   }
 
   .writing-link:hover .writing-title,
   .writing-link:focus-visible .writing-title {
-    text-decoration-color: currentColor;
+    text-decoration-line: underline;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 960px) {
     .writing-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-flow: column;
+      grid-template-columns: minmax(0, 1.4fr);
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 1.25rem;
     }
   }
 </style>

@@ -1,60 +1,51 @@
 ---
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "../../lib/seo";
-import SlotEmail from "../SlotEmail.astro";
-import CopyEmailButton from "../CopyEmailButton.astro";
-
-const email = siteConfig.social.email.replace("mailto:", "");
 ---
 
-<!-- Ledge: a quiet field fills the first screen and the staggered name rests at its base, the line and actions beside its last line. -->
 <section class="hero" aria-labelledby="hero-name">
-  <h1 id="hero-name" class="hero-name font-sans font-semibold text-(--text-heading)">
-    <span class="hero-name-line block" data-hero-enter>Wint</span>{" "}
-    <span class="hero-name-line block pl-[0.9em]" data-hero-enter>Khant</span>{" "}
-    <span class="hero-name-line flex flex-wrap items-baseline gap-x-5 gap-y-2 pl-[1.8em]" data-hero-enter>
-      Lin{" "}
-      <span class="hero-alias font-sans text-sm font-medium leading-none tracking-normal text-(--text-faint) sm:text-base">also known as Happer</span>
-    </span>
-  </h1>
+  <div class="hero-identity">
+    <h1 id="hero-name" class="hero-name font-sans font-semibold text-(--text-heading)">
+      <span class="hero-name-line block" data-hero-enter>Wint</span>{" "}
+      <span class="hero-name-line block pl-[0.9em]" data-hero-enter>Khant</span>{" "}
+      <span class="hero-name-line flex flex-wrap items-baseline gap-x-5 gap-y-2 pl-[1.8em]" data-hero-enter>
+        Lin{" "}
+        <span class="hero-alias font-sans text-sm font-medium leading-none tracking-normal text-(--text-faint) sm:text-base">also known as Happer</span>
+      </span>
+    </h1>
+    <p class="hero-doodle" data-hero-enter>
+      <span class="doodle-arrow" aria-hidden="true"></span>
+      <span>Try playing with the letters</span>
+      <span class="doodle-smile" aria-hidden="true"></span>
+    </p>
+  </div>
 
   <div class="hero-side">
-    <p class="hero-lede max-w-[26rem] text-pretty text-lead leading-relaxed text-(--text-muted)" data-hero-enter>
-      <span class="text-(--text-heading)">Software engineer and college student from Myanmar</span>, building
-      reliable backend systems.
-    </p>
+    <div data-hero-enter>
+      <p class="hero-lede text-pretty text-(--text-heading)">I build reliable backend systems.</p>
+      <p class="mt-3 max-w-[29ch] text-pretty text-base leading-relaxed text-(--text-muted)">
+        I’m a software engineer and college student from Myanmar.
+      </p>
+    </div>
 
-    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2" data-hero-enter>
+    <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2" data-hero-enter>
       <a
         href="#projects"
-        class="hero-cta group inline-flex min-h-12 items-center gap-3 whitespace-nowrap rounded-full px-6 text-sm font-semibold duration-200 ease-out active:translate-y-px sm:text-base"
+        class="hero-cta inline-flex min-h-12 items-center gap-3 whitespace-nowrap rounded-full px-6 text-sm font-semibold sm:text-base"
       >
         See the work
-        <Icon name="lucide:arrow-down" class="size-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden="true" />
+        <Icon name="lucide:arrow-down" class="size-4" aria-hidden="true" />
       </a>
       <a
         href={siteConfig.social.github}
         target="_blank"
         rel="noopener noreferrer"
-        class="group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-(--text-muted) transition-colors hover:text-(--text-heading) sm:text-base"
+        class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-(--text-muted) hover:text-(--text-heading) sm:text-base"
       >
         GitHub<span class="sr-only"> (opens in a new tab)</span>
-        <Icon name="lucide:arrow-up-right" class="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+        <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
       </a>
     </div>
-
-    <!--email_off-->
-    <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1" data-hero-enter>
-      <a
-        href={siteConfig.social.email}
-        class="inline-flex min-h-11 items-center gap-2 text-sm text-(--text-muted) underline decoration-(--border-strong) underline-offset-[0.3em] transition-colors hover:text-(--text-heading) hover:decoration-(--text-heading) sm:text-base"
-      >
-        <Icon name="lucide:mail" class="size-4" aria-hidden="true" />
-        <SlotEmail email={email} />
-      </a>
-      <CopyEmailButton email={email} />
-    </div>
-    <!--/email_off-->
   </div>
 </section>
 
@@ -181,6 +172,7 @@ const email = siteConfig.social.email.replace("mailto:", "");
 
     // Any letter can be picked up and thrown; it swings from where it was grabbed and is reeled back home.
     makeThrowable(letters.map((letter) => letter.element));
+    hero.toggleAttribute("data-letter-hint", letters.length > 0);
 
     // Shares the one matchMedia query (and its change listeners) the whole page already keeps open, instead of registering a second.
     const motionPreference = reducedMotion;
@@ -454,8 +446,8 @@ const email = siteConfig.social.email.replace("mailto:", "");
 <style>
   .hero {
     display: grid;
-    row-gap: 2.5rem;
-    padding-block: 8rem 3rem;
+    row-gap: 2rem;
+    padding-block: 7.25rem 2.5rem;
   }
 
   /* With scripting on, what enters starts hidden; the entrance (or the inline fallback) marks the page once it has taken over. */
@@ -465,17 +457,106 @@ const email = siteConfig.social.email.replace("mailto:", "");
     }
   }
 
+  .hero-identity {
+    --hero-name-size: var(--text-display);
+    position: relative;
+  }
+
   .hero-name {
-    font-size: var(--text-display);
+    font-size: var(--hero-name-size);
     line-height: 0.92;
     letter-spacing: -0.05em;
   }
 
+  .hero-lede {
+    max-width: 19ch;
+    font-size: clamp(1.5rem, 2.3vw, 2.125rem);
+    font-weight: 550;
+    line-height: 1.22;
+    letter-spacing: -0.035em;
+  }
+
   /* Phones: the name carries the first screen, so it grows with the width (CSS only; the scripts keep their own transform/translate). */
   @media (max-width: 39.98rem) {
-    .hero-name {
-      font-size: clamp(3.25rem, 16vw, 4.5rem);
+    .hero-identity {
+      --hero-name-size: clamp(3.25rem, 16vw, 4.5rem);
     }
+  }
+
+  .hero-doodle {
+    display: none;
+    position: absolute;
+    inset-block-start: calc(var(--hero-name-size) * 0.18);
+    inset-inline: calc(var(--hero-name-size) * 2.3) 0;
+    align-items: center;
+    gap: 0.45rem;
+    width: fit-content;
+    color: var(--text-faint);
+    font-family: "Bradley Hand", "Segoe Print", cursive;
+    font-size: clamp(0.875rem, 1.5vw, 1.2rem);
+    font-weight: 600;
+    line-height: 1.1;
+    text-wrap: balance;
+    pointer-events: none;
+    rotate: -5deg;
+  }
+
+  @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hero[data-letter-hint] .hero-doodle {
+      display: flex;
+    }
+  }
+
+  .doodle-arrow {
+    position: relative;
+    flex: 0 0 1.45rem;
+    height: 0.65rem;
+    border-top: 1.5px solid;
+    border-radius: 55% 75% 0 0;
+    rotate: 8deg;
+  }
+
+  .doodle-arrow::before {
+    content: "";
+    position: absolute;
+    top: -0.14rem;
+    left: 0.08rem;
+    width: 0.42rem;
+    height: 0.42rem;
+    border: solid;
+    border-width: 0 0 1.5px 1.5px;
+    rotate: 34deg;
+  }
+
+  .doodle-smile {
+    position: relative;
+    flex: 0 0 1.55rem;
+    height: 1.5rem;
+    border: 1.5px solid;
+    border-radius: 48% 52% 44% 53%;
+    rotate: 13deg;
+  }
+
+  .doodle-smile::before {
+    content: "";
+    position: absolute;
+    top: 0.39rem;
+    left: 0.36rem;
+    width: 0.15rem;
+    height: 0.18rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0.44rem -0.03rem 0 currentColor;
+  }
+
+  .doodle-smile::after {
+    content: "";
+    position: absolute;
+    inset: 0.53rem 0.28rem auto;
+    height: 0.47rem;
+    border-bottom: 1.5px solid;
+    border-radius: 0 0 50% 50%;
+    rotate: -8deg;
   }
 
   /* The letters are created in the browser, once the name is ready to answer the pointer. */
@@ -498,8 +579,8 @@ const email = siteConfig.social.email.replace("mailto:", "");
       column-gap: 3rem;
       align-content: end;
       align-items: end;
-      min-height: 100svh;
-      padding-block: 6rem 4.5rem;
+      min-height: clamp(35rem, 76svh, 52rem);
+      padding-block: 7rem 2.5rem;
     }
 
     /* Sits on the name's last line rather than its descenders. */

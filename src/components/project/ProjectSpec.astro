@@ -1,18 +1,20 @@
 ---
 import BackLink from "../BackLink.astro";
 import ProjectName from "../ProjectName.astro";
+import { Icon } from "astro-icon/components";
 
 interface Props {
   slug: string;
   name: string;
   description: string;
+  role: string;
   featured: boolean;
   source: string;
   demo?: string;
-  facts: { label: string; value: string; datetime?: string; id?: string }[];
+  facts: { label: string; value: string; datetime?: string }[];
 }
 
-const { slug, name, description, featured, source, demo, facts } = Astro.props as Props;
+const { slug, name, description, role, featured, source, demo, facts } = Astro.props as Props;
 ---
 
 <!-- The spec sheet: the project's name, actions and facts, held beside the canvas while it scrolls (when it fits the screen). -->
@@ -31,30 +33,40 @@ const { slug, name, description, featured, source, demo, facts } = Astro.props a
     <ProjectName as="h1" data-physics-text name={name} slug={slug} class="spec-name font-sans" />
 
     <p class="spec-sentence">{description}</p>
+    <p class="mt-3 text-sm text-(--text-muted)">
+      <strong class="font-semibold text-(--text-heading)">My role</strong>
+      <span aria-hidden="true"> · </span><span class="sr-only">, </span>{role}
+    </p>
 
     <div class="spec-actions">
       <a href={source} target="_blank" rel="noopener noreferrer" class="spec-button spec-button-primary">
-        GitHub repository<span class="sr-only"> (opens in a new tab)</span>
+        View source on GitHub<span class="sr-only"> (opens in a new tab)</span>
       </a>
       {
         demo && (
           <a href={demo} target="_blank" rel="noopener noreferrer" class="spec-button spec-button-secondary">
-            Live demo<span class="sr-only"> (opens in a new tab)</span>
+            Try the demo<span class="sr-only"> (opens in a new tab)</span>
           </a>
         )
       }
     </div>
 
-    <dl class="spec-facts">
-      {
-        facts.map((fact) => (
-          <div id={fact.id}>
-            <dt>{fact.label}</dt>
-            <dd>{fact.datetime ? <time datetime={fact.datetime}>{fact.value}</time> : fact.value}</dd>
-          </div>
-        ))
-      }
-    </dl>
+    <details id="stack" class="spec-details" data-spec-details>
+      <summary>
+        Project details
+        <Icon name="lucide:chevron-down" class="size-4" aria-hidden="true" />
+      </summary>
+      <dl class="spec-facts">
+        {
+          facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.datetime ? <time datetime={fact.datetime}>{fact.value}</time> : fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </details>
   </div>
 </div>
 
@@ -63,6 +75,7 @@ const { slug, name, description, featured, source, demo, facts } = Astro.props a
   // is ever out of reach. On a wide screen too short for it, data-loose drops the page to its one column. Without
   // scripting it never sticks.
   const spec = document.querySelector<HTMLElement>("[data-spec]");
+  const details = spec?.querySelector<HTMLDetailsElement>("[data-spec-details]");
   const wide = window.matchMedia("(min-width: 60rem) and (min-height: 40rem)");
 
   function fit() {
@@ -78,8 +91,17 @@ const { slug, name, description, featured, source, demo, facts } = Astro.props a
     spec.toggleAttribute("data-loose", wide.matches && !fits);
   }
 
-  fit();
-  wide.addEventListener("change", fit);
+  function setFactsLayout() {
+    if (details) details.open = wide.matches || location.hash === "#stack";
+    fit();
+  }
+
+  setFactsLayout();
+  wide.addEventListener("change", setFactsLayout);
+  details?.addEventListener("toggle", fit);
+  window.addEventListener("hashchange", () => {
+    if (details && location.hash === "#stack") details.open = true;
+  });
   window.addEventListener("resize", fit, { passive: true });
   document.fonts?.ready.then(fit);
 </script>
@@ -179,11 +201,30 @@ const { slug, name, description, featured, source, demo, facts } = Astro.props a
     background: var(--surface);
   }
 
-  /* Properties: one row each, the name on the left and the value beside it. */
-  .spec-facts {
-    margin: 2rem 0 0;
+  .spec-details {
+    margin-top: 1.5rem;
     border-top: 1px solid var(--border);
     max-width: 40rem;
+  }
+
+  .spec-details summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 2.75rem;
+    list-style: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-heading);
+  }
+
+  .spec-details summary::-webkit-details-marker { display: none; }
+  .spec-details[open] summary :global(svg) { transform: rotate(180deg); }
+
+  /* Properties: one row each, the name on the left and the value beside it. */
+  .spec-facts {
+    margin: 0;
   }
 
   .spec-facts > div {

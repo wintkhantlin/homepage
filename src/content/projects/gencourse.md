@@ -1,7 +1,7 @@
 ---
 name: GenCourse
 type: AI EduTech
-description: GenCourse, an AI web app that turns your learning prompts into structured, interactive courses.
+description: "Turn a topic you want to learn into a course with an outline, lessons, and quizzes."
 seoTitle: GenCourse AI Learning Platform Case Study | Wint Khant Lin
 seoDescription: Explore GenCourse, an AI learning platform that turns prompts into structured courses using React, Hono, Python, Go, RabbitMQ, and PostgreSQL.
 source: https://github.com/wintkhantlin/gencourse
@@ -21,8 +21,8 @@ proofPoints:
 color: "#e6abf4"
 caseStudy:
   status: Open-source project
-  challenge: A learner expects a useful course from only a short prompt, but generating an outline, lessons, and quizzes is a long-running AI workflow. The product must coordinate that work without freezing the interface, losing progress, or coupling the learning experience to one model provider.
-  approach: GenCourse treats course generation as an asynchronous system. A management service owns course data, a Python worker handles model orchestration through RabbitMQ, and a Go notification service streams progress back to the browser. Ory handles identity at the gateway so each service can remain focused on one responsibility.
+  challenge: "A learner can describe a topic in one line, but generating the outline, lessons, and quizzes takes longer than a normal request. Learners need to see progress while the work runs."
+  approach: "GenCourse sends generation jobs through RabbitMQ to a Python worker. A management service keeps the course data, and a Go notification service sends progress back to the browser. The worker coordinates model providers, and Ory handles identity at the gateway."
   components:
     - nodes: [B, C]
       detail: React and Vite provide the learner-facing course workspace behind the Oathkeeper gateway.

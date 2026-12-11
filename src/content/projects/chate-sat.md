@@ -1,7 +1,7 @@
 ---
 name: Chate Sat
 type: disaster relief
-description: Chate Sat is an application designed to facilitate the coordination of volunteers during disasters.
+description: "See requests for help, relief centers, and volunteer teams together on one disaster response map."
 seoTitle: Chate Sat Disaster Relief App Case Study | Wint Khant Lin
 seoDescription: Explore Chate Sat, a disaster relief app connecting volunteers, aid requests, relief centers, donors, and verified information on a shared map.
 source: https://github.com/wintkhantlin/chate-sat
@@ -21,8 +21,8 @@ proofPoints:
 color: "#e6abf4"
 caseStudy:
   status: 2025 hackathon project
-  challenge: Disaster response in Myanmar can be slowed by scattered communication, duplicated work, and the absence of one trusted map for requests, teams, and relief centers.
-  approach: Chate Sat centers coordination around a shared map and an admin-verified information model connecting volunteer groups, relief centers, donors, help requests, and disaster zones.
+  challenge: "In a disaster, volunteers in Myanmar can receive the same request through several channels. It can be hard to tell which reports are verified and which teams or relief centers are nearby."
+  approach: "Chate Sat puts requests for help, volunteer groups, relief centers, and disaster zones on one map. Admins can review volunteer and incident reports, so users can tell verified information from community submissions."
   components:
     - nodes: [B]
       detail: Next.js application with TypeScript and Tailwind CSS.

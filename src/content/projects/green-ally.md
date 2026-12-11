@@ -1,7 +1,7 @@
 ---
 name: Green Ally
 type: agritech
-description: An explainable crop-rotation planner that tests next-season options against NASA Earth observations and ten years of past weather.
+description: "Compare what to plant next using NASA Earth observations and ten years of weather data."
 seoTitle: Green Ally Crop Rotation Planner Case Study | Wint Khant Lin
 seoDescription: Explore Green Ally, a NASA Space Apps 2026 prototype that compares whole crop rotations for Myanmar farms using NASA POWER weather, satellite layers, and soil data.
 source: https://github.com/wintkhantlin/green-ally
@@ -22,10 +22,8 @@ proofPoints:
 color: "#2f6b4f"
 caseStudy:
   status: NASA Space Apps Challenge 2026 prototype
-  challenge: >-
-    Satellite products are not crop plans. A farmer in the Ayeyarwady Delta or the Central Dry Zone needs to know what to plant after this harvest and what could go wrong, but raw NASA data arrives at regional scale, with gaps and scientific terminology that make it hard to act on.
-  approach: >-
-    Green Ally compares whole crop sequences rather than ranking single crops. Candidate rotations come from regional crop templates and sowing windows, then are replayed against ten past seasons of NASA POWER weather to find dry spells, heat and rain shortfalls that hit sensitive growth stages. A minimax-regret comparison highlights options that are rarely a poor choice, and every result explains why in plain language.
+  challenge: "A farmer deciding what to plant after harvest needs to know when drought or heat could damage the next crop. Regional satellite data can help, but gaps and scientific terminology make it hard to use in the field."
+  approach: "Green Ally builds candidate crop rotations from regional crop calendars, then tests each one against ten years of NASA POWER weather. It checks whether heat, dry spells, or low rainfall coincide with sensitive growth stages. A minimax-regret comparison highlights rotations that hold up across those seasons, and each result explains the evidence and its limits."
   components:
     - nodes: [A]
       detail: A phone-first Next.js app stores fields in the browser with IndexedDB, so no account is needed.

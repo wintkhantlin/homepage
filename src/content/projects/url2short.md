@@ -1,7 +1,7 @@
 ---
 name: URL2Short
 type: utility
-description: A scalable URL shortener for custom links, fast redirects, and detailed click analytics.
+description: "Create custom short links and see where clicks come from while redirects stay fast."
 seoTitle: URL2Short URL Shortener Case Study | Wint Khant Lin
 seoDescription: Explore URL2Short, a scalable URL shortener for custom links, low-latency redirects, and click analytics with Redis, Kafka, and ClickHouse.
 source: https://github.com/wintkhantlin/url2short
@@ -21,9 +21,8 @@ proofPoints:
 color: "#000"
 caseStudy:
   status: Open-source project
-  challenge: >-
-    Redirects are the product's critical path: every extra database query makes a short link feel slower. At the same time, useful analytics require browser, location, and device events to be recorded reliably without delaying the visitor or overloading the transactional database.
-  approach: URL2Short separates link management, redirect delivery, and analytics ingestion. Redis serves the fast lookup path; redirect events are published to Kafka and processed independently by a Go analytics service into ClickHouse. PostgreSQL remains the source of truth for link ownership and configuration.
+  challenge: "Every extra database lookup can slow a redirect. Click reports still need browser, location, and device data, even when lots of people open links at once."
+  approach: "Redis looks up a link’s destination so the redirect service can respond quickly. Kafka carries click events to a Go service that writes them to ClickHouse. PostgreSQL keeps the main records for link ownership and settings."
   components:
     - nodes: [E]
       detail: A React and Vite dashboard lets users create links and inspect analytics.

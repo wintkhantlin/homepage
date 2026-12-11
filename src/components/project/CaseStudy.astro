@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import TableOfContents from "../TableOfContents.astro";
 import { buildChapters, type Component, type Feature, type NodeLabels } from "../../lib/diagramNodes";
 
 interface Props {
@@ -20,23 +21,31 @@ interface Props {
 const { name, source, challenge, approach, proofPoints, decisions, components, features, labels, diagramLight, diagramDark } = Astro.props as Props;
 
 const { chapters: legend, tooling, productFeatures } = buildChapters(components, features, labels);
+const sections = [
+  { depth: 2, slug: "the-challenge", text: "The problem" },
+  { depth: 2, slug: "the-approach", text: "How it works" },
+  ...(decisions?.length ? [{ depth: 2, slug: "decisions", text: "Design decisions" }] : []),
+  { depth: 2, slug: "system-architecture", text: "System architecture" },
+  ...(productFeatures.length ? [{ depth: 2, slug: "what-it-includes", text: "What it does" }] : []),
+];
 ---
 
-<!-- The canvas: the screenshot, the story, the system map once with its numbered legend, the features no node holds, and where it all comes from. -->
-<slot name="product" />
-
 <div class="canvas-part story">
+  <div class="story-contents"><TableOfContents headings={sections} inline /></div>
+
   <div class="story-pair">
     <section id="the-challenge" class="story-part">
-      <h2>The challenge</h2>
+      <h2>The problem</h2>
       <p>{challenge}</p>
     </section>
 
     <section id="the-approach" class="story-part">
-      <h2>The approach</h2>
+      <h2>How it works</h2>
       <p>{approach}</p>
     </section>
   </div>
+
+  <slot name="product" />
 
   <ul class="story-proof" aria-label="Engineering highlights">
     {
@@ -52,7 +61,7 @@ const { chapters: legend, tooling, productFeatures } = buildChapters(components,
   {
     decisions?.length ? (
       <section id="decisions" class="story-part story-decisions">
-        <h2>Decisions</h2>
+        <h2>Design decisions</h2>
         <ol>
           {decisions.map((entry) => (
             <li>
@@ -103,7 +112,7 @@ const { chapters: legend, tooling, productFeatures } = buildChapters(components,
     </div>
   </dialog>
 
-  <h3 id="how-it-is-structured-head" class="legend-head">How it is structured</h3>
+  <h3 id="how-it-is-structured-head" class="legend-head">How the system fits together</h3>
   <ol id="how-it-is-structured" class="legend" aria-labelledby="how-it-is-structured-head">
     {
       legend.map((item) => (
@@ -136,7 +145,7 @@ const { chapters: legend, tooling, productFeatures } = buildChapters(components,
 {
   productFeatures.length > 0 && (
     <section id="what-it-includes" class="canvas-part" aria-labelledby="features-head">
-      <h2 id="features-head" class="canvas-head">What it includes</h2>
+      <h2 id="features-head" class="canvas-head">What it does</h2>
       <ul class:list={["ruled-list", productFeatures.length % 3 === 0 && "ruled-list-thirds"]}>
         {productFeatures.map((feature) => (
           <li data-legend data-nodes={feature.nodes.join(" ")}>{feature.text}</li>
@@ -148,9 +157,9 @@ const { chapters: legend, tooling, productFeatures } = buildChapters(components,
 
 <!-- Where the account comes from; the stack itself is a row in the spec sheet beside the canvas. -->
 <div class="canvas-part provenance">
-  <p>This case study reflects the project documentation and current source repository.</p>
+  <p>See the code and project documentation for more detail.</p>
   <a href={source} target="_blank" rel="noopener noreferrer" class="stack-link">
-    GitHub repository<span class="sr-only"> (opens in a new tab)</span>
+    View source on GitHub<span class="sr-only"> (opens in a new tab)</span>
   </a>
   <slot />
 </div>
@@ -235,6 +244,10 @@ const { chapters: legend, tooling, productFeatures } = buildChapters(components,
 <style>
   .canvas-part {
     min-width: 0;
+  }
+
+  .story-contents {
+    margin-bottom: 2rem;
   }
 
   /* A canvas head stands 4.5rem clear of the block above it (the canvas gap is 3rem). */

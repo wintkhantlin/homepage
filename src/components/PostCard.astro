@@ -12,26 +12,16 @@ const { post, headingLevel = "h3" } = Astro.props;
 
 const wordCount = post.body?.split(/\s+/u).filter(Boolean).length ?? 0;
 const minutes = Math.max(1, Math.ceil(wordCount / 180));
-const isMyanmar = /[က-႟]/u.test(post.data.title);
+const isMyanmar = post.data.lang ? post.data.lang === "my" : /[က-႟]/u.test(post.data.title);
 const excerpt = post.data.englishSummary ?? post.data.description ?? post.data.summary;
-const categoryName = (post.data.categories?.[0] ?? "general").replace(/-/gu, " ");
-const category = categoryName.charAt(0).toUpperCase() + categoryName.slice(1);
 
 const HeadingTag = headingLevel;
 ---
 
 <article class="post-row">
-  <a id={`note-${post.id}`} href={`/post/${post.id}`} class="post-link group" data-list-item>
-    <time datetime={post.data.publishedDate.toISOString()} class="post-date text-sm tabular-nums">
-      {post.data.publishedDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "2-digit",
-        year: "numeric",
-      })}
-    </time>
-
+  <a id={`note-${post.id}`} href={`/post/${post.id}`} aria-labelledby={`post-title-${post.id}`} aria-describedby={`post-meta-${post.id}`} class="post-link group" data-list-item>
     <div class="min-w-0">
-      <HeadingTag lang={isMyanmar ? "my" : undefined} class="post-title text-xl font-semibold leading-snug tracking-[-0.02em] sm:text-2xl">
+      <HeadingTag id={`post-title-${post.id}`} lang={isMyanmar ? "my" : undefined} class="post-title text-xl font-semibold leading-snug tracking-[-0.02em] sm:text-2xl">
         {post.data.title}
       </HeadingTag>
       {excerpt && (
@@ -41,9 +31,15 @@ const HeadingTag = headingLevel;
       )}
     </div>
 
-    <p class="post-meta text-sm">
-      <span>{category}</span>
-      <span class="text-(--text-faint)">{isMyanmar ? "Burmese · " : ""}{minutes} min read</span>
+    <p id={`post-meta-${post.id}`} class="post-meta text-sm">
+      <time datetime={post.data.publishedDate.toISOString()} class="tabular-nums">
+        {post.data.publishedDate.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })}
+      </time>
+      <span>Article in {isMyanmar ? "Burmese" : "English"}<span aria-hidden="true"> · </span><span class="sr-only">, </span><span class="whitespace-nowrap">{minutes} min read</span></span>
       <Icon name="lucide:arrow-right" class="post-arrow size-4" aria-hidden="true" />
     </p>
   </a>
@@ -63,10 +59,6 @@ const HeadingTag = headingLevel;
     margin-inline: -0.75rem;
     color: var(--text-heading);
     transition: background-color 240ms ease;
-  }
-
-  .post-date {
-    color: var(--text-faint);
   }
 
   .post-title {
@@ -107,7 +99,7 @@ const HeadingTag = headingLevel;
 
   @media (min-width: 768px) {
     .post-link {
-      grid-template-columns: 7.5rem minmax(0, 1fr) 11rem;
+      grid-template-columns: minmax(0, 1fr) 11rem;
       align-items: baseline;
       gap: 2rem;
       padding-block: 2rem;

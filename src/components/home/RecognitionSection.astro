@@ -7,11 +7,19 @@ import gustoProjectDisplay from "../../assets/img/awards/polo-gusto-innovation-1
 interface Recognition {
   result: string;
   event: string;
+  detail?: string;
   datetime: string;
   date: string;
 }
 
 const recognitions: Recognition[] = [
+  {
+    result: "Global Nominee",
+    event: "NASA Space Apps Challenge 2026",
+    detail: "Green Ally by agCoders · Universal Event",
+    datetime: "2026-12",
+    date: "December 2026",
+  },
   {
     result: "Winner Nominee",
     event: "UXMM AI Ocean",
@@ -61,22 +69,23 @@ const largePhotos = await Promise.all(
 
 <!-- Events and outcomes stay distinct; the adjacent photographs document the GUSTO forum. -->
 <section id="recognition" aria-labelledby="recognition-heading" class="scroll-mt-[calc(var(--section-gap)*-1)] pt-(--section-gap)">
-  <h2 data-spring-reveal data-physics-text
+  <h2 data-physics-text
     id="recognition-heading"
     class="text-section font-semibold leading-[1.02] tracking-[-0.04em] text-(--text-heading)"
   >
     Competition results
   </h2>
 
-  <p class="mt-4 max-w-lg text-base leading-relaxed text-(--text-muted)" data-spring-reveal>From technical competitions to innovation awards.</p>
-
   <div class="recognition-split mt-10">
     <div class="recognition-ledger">
       <ul class="recognition-list" role="list">
         {recognitions.map((recognition) => (
-          <li class="recognition-row" data-spring-reveal>
+          <li class="recognition-row">
+            <div class="recognition-event">
+              <p>{recognition.event}</p>
+              {recognition.detail && <p class="recognition-detail">{recognition.detail}</p>}
+            </div>
             <p class="recognition-result" data-winner={recognition.result === "Winner" ? "true" : undefined}><Icon name={recognition.result === "Winner" ? "lucide:trophy" : "lucide:award"} class="size-3.5" aria-hidden="true" />{recognition.result}</p>
-            <p class="recognition-event">{recognition.event}</p>
             <time datetime={recognition.datetime} class="recognition-date text-sm tabular-nums text-(--text-faint)">
               {recognition.date}
             </time>
@@ -85,7 +94,7 @@ const largePhotos = await Promise.all(
       </ul>
     </div>
 
-    <div class="recognition-gallery" data-spring-reveal>
+    <div class="recognition-gallery">
     <div class="recognition-photos">
       <figure class="recognition-photo recognition-photo--lead">
         <a href={largePhotos[0].src} class="photo-open" data-spring-card data-photo-index="0" aria-label={`View larger: ${photos[0].alt}`}>
@@ -302,25 +311,32 @@ const largePhotos = await Promise.all(
     border-top: 1px solid var(--border);
   }
 
-  /* Result and date share the first line, with the event under them. */
+  /* The event leads, and its result and date share the line below. */
   .recognition-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.75rem 1rem;
+    gap: 0.55rem 1rem;
     align-items: baseline;
     border-bottom: 1px solid var(--border);
-    padding-block: 1.5rem;
+    padding-block: 1.25rem;
   }
 
   .recognition-result { display: inline-flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 500; color: var(--text-muted); }
   .recognition-result[data-winner] { color: var(--focus); }
   .recognition-event { font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.4; letter-spacing: -.025em; font-weight: 500; color: var(--text-heading);
-    grid-row: 2;
+    grid-row: 1;
     grid-column: 1 / -1;
   }
 
+  .recognition-detail {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    letter-spacing: normal;
+    color: var(--text-muted);
+  }
+
   .recognition-date {
-    grid-row: 1;
+    grid-row: 2;
     grid-column: 2;
     text-align: right;
   }

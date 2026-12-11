@@ -1,5 +1,4 @@
 ---
-import SlotEmail from "./SlotEmail.astro";
 import CopyEmailButton from "./CopyEmailButton.astro";
 
 interface Props {
@@ -39,7 +38,7 @@ const isActive = (href: string) => {
         <h2 id="say-hello" data-physics-text class:list={["font-semibold leading-none tracking-[-0.04em] text-(--text-heading)", compact ? "text-section" : "text-display-s"]}>
           Say hello.
         </h2>
-        <p class="mt-5 text-lead text-(--text-muted)">Hiring, collaborating, or just curious?</p>
+        <p class="mt-5 max-w-[42ch] text-lead text-(--text-muted)">I’d like to hear what you’re building. Email me about a role, a project, or a question about my work.</p>
       </div>
 
       <ul class="footer-contact" aria-label="Contact">
@@ -51,7 +50,7 @@ const isActive = (href: string) => {
               rel={link.external ? "noopener noreferrer" : undefined}
               class="inline-flex min-h-11 items-center text-lg text-(--text-heading) underline decoration-(--border-strong) underline-offset-[0.3em] transition-[text-decoration-color] duration-200 hover:decoration-(--text-heading) sm:text-xl"
             >
-              {link.href.startsWith("mailto:") ? <SlotEmail email={link.label} /> : link.label}
+              {link.label}
               {link.external && <span class="sr-only"> (opens in a new tab)</span>}
             </a>
             {link.href.startsWith("mailto:") && <CopyEmailButton email={link.label} class="ml-2" />}
@@ -71,7 +70,7 @@ const isActive = (href: string) => {
                 aria-current={isActive(link.href) ? "page" : undefined}
                 class="inline-flex min-h-11 items-center px-1.5 text-sm text-(--text-muted) transition-colors duration-200 hover:text-(--text-heading) aria-[current=page]:text-(--text-heading)"
               >
-                {link.href.startsWith("mailto:") ? <SlotEmail email={link.label} /> : link.label}
+                {link.label}
               </a>
             </li>
           ))}

@@ -1,7 +1,7 @@
 ---
 name: Oern
 type: logistics
-description: A door-to-door delivery platform where customers follow their parcel live from rider handoff to their door.
+description: "Follow a parcel on a live map from the moment a rider picks it up until delivery."
 seoTitle: Oern Delivery Platform Case Study | Wint Khant Lin
 seoDescription: Explore Oern, a delivery logistics platform for Yangon with live parcel tracking, rider dispatch, multi-stop routing, and cash-on-delivery reconciliation on Supabase.
 source: https://github.com/wintkhantlin/Oern
@@ -22,10 +22,8 @@ proofPoints:
 color: "#c2410c"
 caseStudy:
   status: 2026 hackathon project
-  challenge: >-
-    Local delivery loses visibility the moment a parcel leaves the seller. Customers cannot see where it is, riders plan routes by hand, managers reconcile cash on delivery manually, and support staff answer complaints with no shared context.
-  approach: >-
-    Oern puts customers, riders, managers, sellers and support on one workflow. Dispatch recommends riders and vehicles from availability, workload, proximity and parcel capacity; ETAs are recalculated from route progress, vehicle speed and manager-verified road reports, and cash on delivery is tracked from collection to hand-over.
+  challenge: "Once a parcel leaves the seller, customers can lose sight of it. Riders still need a route, managers have cash to reconcile, and support staff need the same delivery history when something goes wrong."
+  approach: "Oern gives customers, riders, managers, sellers, and support staff a shared delivery workflow. Dispatch suggests riders and vehicles based on availability, workload, distance, and capacity. Arrival estimates use route progress, vehicle speed, and reports that managers verify. The system records cash from collection through handover."
   components:
     - nodes: [B]
       detail: Next.js workspaces for customers, riders, managers, sellers and support share Supabase Auth.

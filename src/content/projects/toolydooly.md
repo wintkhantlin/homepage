@@ -1,7 +1,7 @@
 ---
 name: ToolyDooly
 type: productivity
-description: A Todo application built with NestJS, Express, Vue, Postgres, and MongoDB, running in a Dockerized microservice architecture.
+description: "I built a to-do app to learn how services, queues, and databases fit together."
 seoTitle: ToolyDooly Microservices Case Study | Wint Khant Lin
 seoDescription: Explore ToolyDooly, a Dockerized microservices todo app built with Vue, NestJS, PostgreSQL, MongoDB, Redis, and RabbitMQ.
 source: https://github.com/wintkhantlin/toolydooly
@@ -20,8 +20,8 @@ proofPoints:
 color: "#b1badc"
 caseStudy:
   status: Work in progress
-  challenge: A familiar todo product can become a practical environment for learning service boundaries, authentication, queues, caching, and multiple persistence models.
-  approach: ToolyDooly uses a monorepo of focused services for its API, authentication, todo operations, and Vue interface, with Docker Compose providing the shared development infrastructure.
+  challenge: "I wanted a small project that would let me work through where one service should end and another should begin."
+  approach: "ToolyDooly keeps the API gateway, authentication, to-do service, and Vue app in one repository. PostgreSQL stores authentication data, MongoDB stores tasks, Redis backs sessions, and RabbitMQ carries messages. Docker Compose starts the services locally."
   components:
     - nodes: [C, D, E]
       detail: API gateway with separate authentication and todo services.

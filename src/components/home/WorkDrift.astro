@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { getImage } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import ProjectName from "../ProjectName.astro";
 
@@ -15,23 +15,31 @@ interface Props {
 const { projects, heading = "Selected work" } = Astro.props as Props;
 
 const count = projects.length;
+const images = await Promise.all(projects.map(({ data }) => getImage({
+  src: data.img,
+  alt: "",
+  widths: [640, 960, 1280],
+  sizes: "auto, (min-width: 640px) 48vw, 86vw",
+  loading: "lazy",
+  decoding: "async",
+  fetchpriority: "low",
+})));
+const transparentPixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 // The two proof-point titles from each project's own content, shown as one line under the caption.
 const proofLine = (project: Project) => (project.data.proofPoints ?? []).map(point => point.title).join(" · ");
 ---
 
-<!-- A filmstrip of project frames. On wide screens with motion allowed, vertical scroll drifts it sideways while the stage stays pinned;
-     everywhere else it is a native, swipeable strip. The WebGL bend at the edges is decoration over real images and links. -->
+<!-- A filmstrip that pins when the full cards fit, with a grid or native swipe strip elsewhere. -->
 <section id="projects" class="drift" aria-labelledby="index-heading" data-drift>
   <div class="drift-stage" data-drift-stage>
     <div class="drift-head">
       <div class="drift-title">
         <h2 id="index-heading" data-physics-text class="text-section font-semibold leading-[1.02] tracking-[-0.04em] text-(--text-heading)">{heading}</h2>
-        <!-- Pinned: "Scroll to drift — 1 / N". Phones: "Swipe to browse — 1 / N". Unpinned 640px+ (all frames in a grid): "N projects". -->
         <p class="drift-label" aria-hidden="true">
-          <span class="drift-label-scroll">Scroll to drift</span><span class="drift-label-swipe">Swipe to browse</span><span class="drift-label-index"> — <span class="drift-count" data-drift-count>1</span> / {count}</span><span class="drift-label-total">{count} {count === 1 ? "project" : "projects"}</span>
+          <span class="drift-label-scroll">Scroll to browse</span><span class="drift-label-swipe">Swipe to browse</span><span class="drift-label-index"> · <span class="drift-count" data-drift-count>1</span> of {count}</span><span class="drift-label-total">{count} {count === 1 ? "project" : "projects"}</span>
         </p>
       </div>
-      <a href="/projects" class="drift-all drift-all--head">View all work <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" /></a>
+      <a href="/projects" class="drift-all">View all work <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" /></a>
       <span class="drift-progress" aria-hidden="true"><span class="drift-progress-fill" data-drift-progress></span></span>
     </div>
 
@@ -42,23 +50,27 @@ const proofLine = (project: Project) => (project.data.proofPoints ?? []).map(poi
             <a id={`work-${project.id}`} href={`/project/${project.id}`} class="drift-frame" data-list-item data-drift-frame
               aria-labelledby={`drift-name-${index}`} aria-describedby={proofLine(project) ? `drift-about-${index} drift-proof-${index}` : `drift-about-${index}`}>
               <span class="drift-media" data-drift-media aria-hidden="true">
-                <Image src={project.data.img} alt="" widths={[640, 960, 1280]} sizes="(min-width: 768px) 56vw, 86vw"
-                  loading="eager" decoding="async" fetchpriority="low" />
+                {index < 2 ? (
+                  <img {...images[index].attributes} src={images[index].src} srcset={images[index].srcSet.attribute} />
+                ) : (
+                  <>
+                    <img {...images[index].attributes} src={transparentPixel} data-drift-src={images[index].src} data-drift-srcset={images[index].srcSet.attribute} />
+                    <noscript>
+                      <img {...images[index].attributes} src={images[index].src} srcset={images[index].srcSet.attribute} />
+                    </noscript>
+                  </>
+                )}
               </span>
-              <span class="drift-caption">
+              <div class="drift-caption">
                 <ProjectName as="h3" id={`drift-name-${index}`} name={project.data.name} slug={project.id} class="drift-name" />
-              </span>
+                <Icon name="lucide:arrow-up-right" class="drift-project-arrow size-4" aria-hidden="true" />
+              </div>
               <span id={`drift-about-${index}`} class="drift-about">{project.data.description}</span>
               {proofLine(project) && <span id={`drift-proof-${index}`} class="drift-proof">{proofLine(project)}</span>}
             </a>
           </li>
         ))}
       </ul>
-    </div>
-
-    <!-- Phones: the way out to every project sits after the strip, so the first frame reaches the first screen. -->
-    <div class="drift-foot">
-      <a href="/projects" class="drift-all drift-all--foot">View all work <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" /></a>
     </div>
   </div>
 </section>
@@ -69,29 +81,29 @@ const proofLine = (project: Project) => (project.data.proofPoints ?? []).map(poi
     position: relative;
     width: 100vw;
     margin-left: calc(50% - 50vw);
-    padding-top: var(--section-gap-s);
+    padding-top: var(--work-gap);
+    scroll-margin-top: calc(-1 * var(--work-gap));
+    --work-gap: clamp(2rem, 5vh, 4rem);
     --gutter: max(1.25rem, calc((100vw - 80rem) / 2 + 2rem));
     --frame-w: 86vw;
     --gap: 1rem;
+    --stage-gap: clamp(1.6rem, 4.5vh, 3.5rem);
   }
-  .drift-stage { position: relative; display: flex; flex-direction: column; justify-content: center; gap: clamp(2rem, 6vh, 4.5rem); }
+  .drift-stage { position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--stage-gap); }
   .drift-head { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; padding-inline: var(--gutter); }
   .drift-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 2.5rem; }
-  .drift-label { font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
+  .drift-label { font-size: .875rem; color: var(--text-muted); }
   .drift-label-scroll, .drift-label-total { display: none; }
+  :global(html:not(.js)) .drift-label-index { display: none; }
   .drift-count { font-variant-numeric: tabular-nums; }
   .drift-all { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .875rem; color: var(--text-heading); border-bottom: 1px solid var(--border-strong); }
-
-  .drift-all--head { display: none; }
-  /* Sits closer to the strip than the stage gap: frames share the tallest caption's height, so that gap is already loose. */
-  .drift-foot { margin-top: calc(1.25rem - clamp(2rem, 6vh, 4.5rem)); padding-inline: var(--gutter); }
 
   /* Pinned-strip progress: a hairline under the head, filled by drift.ts from the offset spring (transform only). */
   .drift-progress {
     display: none;
     position: absolute;
     inset-inline: var(--gutter);
-    bottom: calc(clamp(2rem, 6vh, 4.5rem) / -2);
+    bottom: calc(var(--stage-gap) / -2);
     height: 1px;
     background: color-mix(in oklch, var(--text-heading) 12%, transparent);
   }
@@ -110,47 +122,34 @@ const proofLine = (project: Project) => (project.data.proofPoints ?? []).map(poi
   .drift-frame { display: block; color: var(--text-heading); }
   .drift-media { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface); }
   .drift-media :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .drift-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6em; margin-top: 1.1rem; font-size: .8125rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
-  .drift-caption :global(.drift-name) { font-size: inherit; font-weight: 500; letter-spacing: inherit; color: var(--text-heading); }
-  .drift-about { display: block; max-width: 34rem; margin-top: .5rem; font-size: .9375rem; line-height: 1.6; color: var(--text-faint); text-wrap: pretty; }
-  .drift-proof { display: block; max-width: 34rem; margin-top: .5rem; font-size: .8125rem; line-height: 1.5; color: var(--text-muted); text-wrap: pretty; }
-  .drift-frame:hover :global(.drift-name), .drift-frame:focus-visible :global(.drift-name) { text-decoration: underline; text-underline-offset: .35em; }
+  .drift-media img[data-drift-src] { display: none; }
+  .drift-caption { display: flex; align-items: center; gap: .55rem; margin-top: 1rem; }
+  .drift-caption :global(.drift-name) { font-size: var(--text-title); font-weight: 600; line-height: 1.25; letter-spacing: -.025em; }
+  .drift-project-arrow { flex: none; color: var(--text-muted); }
+  .drift-about { display: block; max-width: 36rem; margin-top: .4rem; font-size: .9375rem; line-height: 1.6; color: var(--text-muted); text-wrap: pretty; }
+  .drift-proof { display: block; max-width: 36rem; margin-top: .5rem; font-size: .8125rem; line-height: 1.5; color: var(--text-faint); text-wrap: pretty; }
+  .drift-frame:hover :global(.drift-name), .drift-frame:focus-visible :global(.drift-name) { text-decoration: underline; text-underline-offset: .2em; }
 
   @media (min-width: 640px) {
     .drift { --frame-w: min(54vw, 38rem); --gap: 1.375rem; }
     .drift-label-swipe, .drift-label-index { display: none; }
     .drift-label-total { display: inline; }
-    .drift-all--head { display: inline-flex; }
-    .drift-foot { display: none; }
   }
 
-  /* The label only says "Scroll to drift" where drift.ts pins: the same media condition (initDrift's roomy && !reducedMotion), with scripting on. */
-  @media (min-width: 768px) and (min-height: 520px) and (prefers-reduced-motion: no-preference) {
-    :global(html.js) .drift-label-scroll, :global(html.js) .drift-label-index { display: inline; }
-    :global(html.js) .drift-label-total { display: none; }
-  }
+  .drift.is-pinned .drift-label-scroll, .drift.is-pinned .drift-label-index { display: inline; }
+  .drift.is-pinned .drift-label-total { display: none; }
 
-  /* Unpinned at 640px+ (640–767px wide, under 520px tall, reduced motion, or no script): a wheel can't move a sideways strip,
-     so every frame sits in a two-column grid instead. Mirrors drift.ts's pin condition, and never applies once pinned. */
-  @media (min-width: 640px) and (max-width: 767.98px), (min-width: 640px) and (max-height: 519.98px), (min-width: 640px) and (prefers-reduced-motion: reduce) {
+  @media (min-width: 640px) {
     .drift:not(.is-pinned) .drift-viewport { overflow: visible; scroll-snap-type: none; }
     .drift:not(.is-pinned) .drift-track { width: auto; flex-wrap: wrap; row-gap: clamp(2rem, 4vw, 3rem); }
     .drift:not(.is-pinned) .drift-item { width: calc((100% - var(--gap)) / 2); }
   }
-  @media (min-width: 640px) {
-    :global(html:not(.js)) .drift .drift-viewport { overflow: visible; scroll-snap-type: none; }
-    :global(html:not(.js)) .drift .drift-track { width: auto; flex-wrap: wrap; row-gap: clamp(2rem, 4vw, 3rem); }
-    :global(html:not(.js)) .drift .drift-item { width: calc((100% - var(--gap)) / 2); }
-  }
-
   /* Pinned: JS sets the section height so the stage stays put while the strip travels its full width. */
-  .drift.is-pinned { height: var(--drift-height, auto); padding-top: 0; margin-top: var(--section-gap-s); }
+  .drift.is-pinned { height: var(--drift-height, auto); padding-top: 0; margin-top: var(--work-gap); scroll-margin-top: calc(-1 * var(--scroll-pad-top)); }
   .drift.is-pinned .drift-stage { position: sticky; top: 0; height: 100svh; overflow: clip; padding-top: 4.5rem; }
   .drift.is-pinned .drift-viewport { overflow: visible; scroll-snap-type: none; }
   .drift.is-pinned .drift-track { will-change: transform; }
   .drift.is-pinned .drift-progress { display: block; }
-  /* The pinned stage is one screen tall and clips: short screens have no room for the proof line under the description. */
-  @media (max-height: 640px) { .drift.is-pinned .drift-proof { display: none; } }
   .drift.is-pinned .drift-item { width: calc(min(44svh, 30rem) * 16 / 9); max-width: 58vw; }
 </style>
 

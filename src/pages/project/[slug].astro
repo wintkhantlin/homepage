@@ -56,8 +56,7 @@ const maturityLabels = {
 } as const;
 const projectType = project.data.type || "Product";
 const maturity = maturityLabels[project.data.maturity];
-const facts: { label: string; value: string; datetime?: string; id?: string }[] = [
-  { label: "My role", value: project.data.role },
+const facts: { label: string; value: string; datetime?: string }[] = [
   { label: "Type", value: projectType.charAt(0).toUpperCase() + projectType.slice(1) },
   {
     label: "Year",
@@ -66,13 +65,11 @@ const facts: { label: string; value: string; datetime?: string; id?: string }[] 
   },
   ...(caseStudy.status && caseStudy.status !== maturity ? [{ label: "Context", value: caseStudy.status }] : []),
   { label: "Stage", value: maturity },
-  // The stack sits with the other facts, one line beside its name; the row keeps the old Stack chapter's address.
   {
     label: "Stack",
     value: project.data.technologies?.length
       ? project.data.technologies.join(", ")
       : "Technology details are available in the source repository.",
-    id: "stack",
   },
 ];
 // A colour too dark or too light to tint a surface (#000 on two projects) leaves the page on its neutral surface.
@@ -127,6 +124,7 @@ const structuredData = [
         slug={project.id}
         name={project.data.name}
         description={project.data.description}
+        role={project.data.role}
         featured={project.data.featured}
         source={project.data.source}
         demo={project.data.demo}
@@ -208,19 +206,18 @@ const structuredData = [
     --neutral-wash-strong: color-mix(in oklab, var(--text-heading) 9%, var(--bg));
   }
 
-  /* Under 60rem: one column in reading order (name, sentence, actions, properties, then the canvas: screenshot, story,
-     map, features, provenance). */
+  /* Narrow and short layouts put the spec and narrative in one column. */
   .canvas {
     display: flex;
     flex-direction: column;
     gap: var(--section-gap-s);
-    margin-top: 2.5rem;
+    margin-top: 1.5rem;
     min-width: 0;
   }
 
   .product-shot {
     min-width: 0;
-    margin: 0 0 calc(2.5rem - var(--section-gap-s));
+    margin: 2rem 0;
     overflow: hidden;
     border-radius: 0.75rem;
     outline: 1px solid var(--border);
@@ -246,9 +243,6 @@ const structuredData = [
       margin-top: 0;
     }
 
-    .split:not(:has(> [data-spec][data-loose])) .product-shot {
-      margin-bottom: 0;
-    }
   }
 
   /* The next case study: a band in that project's own tint, its screen cropped wide beside its name. */

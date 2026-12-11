@@ -42,7 +42,6 @@ const maturityLabels = {
     <div class="index-head" data-spring-reveal>
       <div>
         <h2 id="index-heading" data-physics-text class="text-section font-semibold leading-[1.02] tracking-[-0.04em] text-(--text-heading)">{heading}</h2>
-        <p class="mt-4 max-w-md text-base leading-relaxed text-(--text-muted)">The products, the systems behind them, and what I learned building them.</p>
       </div>
       <a href="/projects" class="index-all index-all--head">View all work <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" /></a>
     </div>
@@ -69,13 +68,13 @@ const maturityLabels = {
                   <p class="index-stack"><span class="sr-only">Built with </span>{project.data.technologies.slice(0, 4).join(" / ")}</p>
                 ) : null
               )}
-              <span class="index-case">Explore the project <span aria-hidden="true">↗</span></span>
+              <span class="index-case">Read the case study <span aria-hidden="true">↗</span></span>
             </div>
           </a>
         </li>
       ))}
     </ul>
-  ) : <p class="py-12 text-(--text-muted)">No project case studies are published yet. Check back soon.</p>}
+  ) : <p class="py-12 text-(--text-muted)">No case studies are published yet.</p>}
   {heading && projects.length > 0 && (
     <a href="/projects" class="index-all index-all--foot">View all work <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" /></a>
   )}

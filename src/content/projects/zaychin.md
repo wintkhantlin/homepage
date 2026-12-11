@@ -1,7 +1,7 @@
 ---
 name: Zay Chin
 type: collaborative shopping
-description: A collaborative shopping cart application that allows family members to create groups, add items to shared carts, and track shopping locations on a map.
+description: "Build a shared shopping list with your family, see changes as they happen, and save locations on a map."
 seoTitle: Zay Chin Collaborative Shopping Case Study | Wint Khant Lin
 seoDescription: Explore Zay Chin, a collaborative shopping app with family groups, shared carts, real-time updates, and map-based locations built in Flutter.
 source: https://github.com/wintkhantlin/Zay-Chin
@@ -21,8 +21,8 @@ proofPoints:
 color: "#000"
 caseStudy:
   status: Cross-platform project
-  challenge: Family shopping is collaborative and location-aware, but ordinary lists do not keep group changes, item locations, and invitations synchronized.
-  approach: Zay Chin combines a Flutter mobile client with a Fastify API, WebSocket updates, and PostGIS-backed location data so a group can maintain one shared view of a shopping trip.
+  challenge: "When several people shop for the same household, each person needs to see what someone else has added and where to find it."
+  approach: "Zay Chin brings the shared cart into a Flutter app. A Fastify API handles cart data, WebSockets send changes as they happen, and PostGIS stores each item’s location."
   components:
     - nodes: [B]
       detail: Flutter application for iOS and Android.

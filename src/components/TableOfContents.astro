@@ -4,24 +4,25 @@ import { Icon } from "astro-icon/components";
 
 interface Props {
   headings: MarkdownHeading[];
+  inline?: boolean;
 }
 
-const { headings } = Astro.props as Props;
+const { headings, inline = false } = Astro.props as Props;
 const entries = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
 
 {
   entries.length > 0 && (
-    <details class="article-toc mb-12" open data-article-toc>
+    <details class:list={["article-toc", inline ? "article-toc--inline" : "mb-12"]} open={!inline} data-article-toc>
       <summary class="article-toc__summary">
-        <span>On this page</span>
-        <span class="article-toc__count">
+        <span id="toc-label" lang="en">On this page</span>
+        <span lang="en" class="article-toc__count">
           {entries.length} {entries.length === 1 ? "section" : "sections"}
         </span>
         <Icon name="lucide:chevron-down" class="article-toc__chevron" aria-hidden="true" />
       </summary>
 
-      <nav aria-label="Table of contents">
+      <nav aria-labelledby="toc-label">
         <ol class="article-toc__list">
           {entries.map((heading) => (
             <li class:list={["article-toc__item", heading.depth === 3 && "article-toc__item--nested"]}>
@@ -175,7 +176,7 @@ const entries = headings.filter((heading) => heading.depth === 2 || heading.dept
 
   /* Wide screens hold the contents in the right margin while the article scrolls. Zero height leaves the text column where it was. */
   @media (min-width: 1280px) {
-    .article-toc {
+    .article-toc:not(.article-toc--inline) {
       position: sticky;
       top: 6rem;
       z-index: 1;
@@ -186,21 +187,21 @@ const entries = headings.filter((heading) => heading.depth === 2 || heading.dept
       border-block: 0;
     }
 
-    .article-toc__summary {
+    .article-toc:not(.article-toc--inline) .article-toc__summary {
       grid-template-columns: minmax(0, 1fr) auto;
       min-height: 2.75rem;
     }
 
-    .article-toc__count {
+    .article-toc:not(.article-toc--inline) .article-toc__count {
       display: none;
     }
 
-    .article-toc__list {
+    .article-toc:not(.article-toc--inline) .article-toc__list {
       max-height: calc(100svh - 10rem);
       overflow-y: auto;
     }
 
-    .article-toc__item a {
+    .article-toc:not(.article-toc--inline) .article-toc__item a {
       display: block;
       min-height: 0;
     }

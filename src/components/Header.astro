@@ -23,7 +23,7 @@ const isActive = (href: string) => {
   <div class="site-header-inner mx-auto w-full max-w-7xl px-5 sm:px-6 md:px-8">
     <a
       href="/"
-      class="inline-flex min-h-11 min-w-11 items-center text-sm font-semibold tracking-[-0.01em] text-(--text-heading) transition-opacity duration-200 hover:opacity-60 active:opacity-45 sm:text-base"
+      class="inline-flex min-h-11 min-w-11 w-fit items-center text-sm font-semibold tracking-[-0.01em] text-(--text-heading) transition-opacity duration-200 hover:opacity-60 active:opacity-45 sm:text-base"
     >
       Wint Khant Lin
     </a>
@@ -58,7 +58,7 @@ const isActive = (href: string) => {
       <button
         id="theme-toggle"
         type="button"
-        class="flex size-11 cursor-pointer items-center justify-center rounded-full text-(--text-muted) transition-[background-color,color,transform] duration-300 hover:bg-(--surface-raised) hover:text-(--text-heading) active:scale-95 -mr-3"
+        class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-(--text-muted) transition-[background-color,color,transform] duration-300 hover:bg-(--surface-raised) hover:text-(--text-heading) active:scale-95 -mr-3"
       >
         <span class="if-dark">
           <Icon name="lucide:sun" class="size-3.75" aria-hidden="true" />
@@ -240,13 +240,37 @@ const isActive = (href: string) => {
 
     let lastY = window.scrollY;
     let ticking = false;
+    let keepVisible = false;
+
+    const resumeScrollHide = () => {
+      keepVisible = false;
+    };
+
+    document.addEventListener("click", (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!link.closest(".site-nav") && !link.matches(".hero-cta")) return;
+      if (!document.getElementById(link.hash.slice(1))) return;
+
+      keepVisible = true;
+      header.removeAttribute("data-hidden");
+    });
+    window.addEventListener("wheel", resumeScrollHide, { passive: true });
+    window.addEventListener("touchmove", resumeScrollHide, { passive: true });
+    window.addEventListener("keydown", (event) => {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) {
+        resumeScrollHide();
+      } else if (event.key === " " && !(event.target as Element).closest("button, summary, input, textarea, select")) {
+        resumeScrollHide();
+      }
+    });
 
     const update = () => {
       const y = window.scrollY;
       const atTop = y < 8;
       header.toggleAttribute("data-scrolled", !atTop);
 
-      if (atTop || y < lastY - 4) header.removeAttribute("data-hidden");
+      if (keepVisible || atTop || y < lastY - 4) header.removeAttribute("data-hidden");
       else if (y > lastY + 4 && y > header.offsetHeight * 2) header.setAttribute("data-hidden", "");
 
       lastY = y;

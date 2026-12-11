@@ -44,7 +44,7 @@
     --text: light-dark(#27272a, #e7e6e2);
     --text-heading: light-dark(#18181b, #faf9f6);
     --text-muted: light-dark(#52525b, #aaa9a4);
-    --text-faint: light-dark(#71717a, #858780);
+    --text-faint: light-dark(#63636d, #858780);
     --border: light-dark(rgba(161, 161, 170, 0.45), rgba(232, 235, 227, 0.14));
     --border-strong: light-dark(rgba(113, 113, 122, 0.72), rgba(232, 235, 227, 0.22));
     --focus: light-dark(#18181b, #caff77);

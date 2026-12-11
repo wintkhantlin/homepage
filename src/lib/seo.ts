@@ -9,7 +9,7 @@ export const siteConfig = {
   locale: "en_US",
   defaultTitle: "Wint Khant Lin Portfolio",
   defaultDescription:
-    "Explore Wint Khant Lin's software engineer portfolio, backend projects, systems thinking, web experiments, and programming notes from Myanmar.",
+    "Wint Khant Lin is a software engineer and college student from Myanmar. See the backend systems he builds and read his notes in English and Burmese.",
   defaultImage: "/og-default.png",
   defaultKeywords: [
     "Wint Khant Lin",

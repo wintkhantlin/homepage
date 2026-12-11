@@ -1,0 +1,36 @@
+# Wint Khant Lin
+
+> Portfolio of Wint Khant Lin, a software engineer. Explore selected projects, technical writing, and background.
+
+The pages below are public. For machine-readable discovery, see [agents.md](https://wintkhantlin.com/agents.md), search with `GET https://wintkhantlin.com/.well-known/search?q={query}`, or request any page with `Accept: text/markdown`.
+
+## Portfolio
+
+- [Home](https://wintkhantlin.com/): Introduction and selected work.
+- [About](https://wintkhantlin.com/about/): Background and experience.
+- [Projects](https://wintkhantlin.com/projects/): Project index and case studies.
+- [Writing](https://wintkhantlin.com/writing/): Articles and technical notes.
+
+## Project case studies
+
+- [URL2Short](https://wintkhantlin.com/project/url2short/): Custom short links and click analytics.
+- [Chate Sat](https://wintkhantlin.com/project/chate-sat/): Disaster response map for requests, relief centers, and volunteers.
+- [ToolyDooly](https://wintkhantlin.com/project/toolydooly/): To-do app built to explore services, queues, and databases.
+- [Zay Chin](https://wintkhantlin.com/project/zaychin/): Shared shopping lists with real-time updates and map locations.
+- [GenCourse](https://wintkhantlin.com/project/gencourse/): Topic-to-course learning experience with lessons and quizzes.
+- [Green Ally](https://wintkhantlin.com/project/green-ally/): Planting recommendations using Earth observations and historical weather.
+- [OERN](https://wintkhantlin.com/project/oern/): Live parcel tracking from pickup through delivery.
+
+## Technical writing
+
+- [Idempotency Keys: What Most Tutorials Don’t Tell You](https://wintkhantlin.com/post/idempotency-keys-what-most-tutorials-dont-tell-you/)
+- [Big O Notation ဆိုတာဘာလဲ? (Beginner Guide)](https://wintkhantlin.com/post/what-is-big-o-notation-my/)
+- [My Goals and Plan for 2025](https://wintkhantlin.com/post/my-plan-for-2025/)
+
+## Machine-readable resources
+
+- [Agent instructions](https://wintkhantlin.com/agents.md)
+- [API catalog](https://wintkhantlin.com/.well-known/api-catalog)
+- [Search API specification](https://wintkhantlin.com/.well-known/search.openapi.json)
+- [Search service status](https://wintkhantlin.com/.well-known/search-status)
+- [Authentication information](https://wintkhantlin.com/auth.md): Public portfolio content and search do not require authentication.
